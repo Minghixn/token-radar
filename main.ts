@@ -34,15 +34,26 @@ function arg(name: string, fallback: string): string {
   return withEquals === undefined ? fallback : withEquals.slice(name.length + 3);
 }
 
-const inputArg = arg('input', '/input');
-const inputFile = inputArg.endsWith('.json') ? inputArg : join(inputArg, 'snapshot.json');
-if (!existsSync(inputFile)) {
-  process.stderr.write(`token radar: no snapshot at ${inputFile}: pass --input <snapshot.json|directory> or mount the sealed /input\n`);
-  process.exit(2);
+/** Read and parse the sealed snapshot for --input. A missing file, an unreadable file or bad JSON ends with one clear line on stderr (exit 2 for a missing file, 1 otherwise) instead of an uncaught stack trace. */
+function loadSnapshot(inputArg: string): ReturnType<typeof parseSnapshot> {
+  const inputFile = inputArg.endsWith('.json') ? inputArg : join(inputArg, 'snapshot.json');
+  if (!existsSync(inputFile)) {
+    process.stderr.write(`token radar: no snapshot at ${inputFile}: pass --input <snapshot.json|directory> or mount the sealed /input\n`);
+    process.exit(2);
+  }
+  try {
+    return parseSnapshot(readFileSync(inputFile, 'utf8'));
+  } catch (err) {
+    const what = err instanceof Error ? err.message : String(err);
+    process.stderr.write(`token radar: cannot use ${inputFile}: ${what}\n`);
+    process.exit(1);
+  }
 }
+
+const inputArg = arg('input', '/input');
 const out = arg('output', process.env.MAKEFUN_OUTPUT_DIR ?? '/output');
 
-const snapshot = parseSnapshot(readFileSync(inputFile, 'utf8'));
+const snapshot = loadSnapshot(inputArg);
 const { board, radar } = buildRadar(snapshot);
 const issue = boardIssue(board, snapshot);
 if (issue !== null) {
