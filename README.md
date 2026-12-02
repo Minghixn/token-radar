@@ -9,7 +9,13 @@ Token Launch Radar: every protocol DefiLlama tracks that records no token, ranke
 ## Run it
 
 ```sh
-mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts --input token-radar-01-kit/input/snapshot.json
+mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
+```
+
+At grading time the sealed input is mounted at `/input`, which `main.ts` reads by default. For a local run, point it at your kit's copy instead:
+
+```sh
+mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts --input <path-to-your-kit>/input/snapshot.json
 ```
 
 Then open `out/dashboard/index.html`. No network is used at runtime; all data is embedded in `out/data.js`.
@@ -17,6 +23,8 @@ Then open `out/dashboard/index.html`. No network is used at runtime; all data is
 ## 2026-12-02 note
 
 `main.ts` now loads the sealed snapshot through a `loadSnapshot` helper: a missing file, an unreadable file or bad JSON ends with one clear stderr line (exit 2 for a missing file, 1 otherwise) instead of an uncaught stack trace. The program's output is byte-identical — verified by diffing `out/` before and after the change.
+
+The sealed snapshot is intentionally not committed in this repo — the grader mounts it at `/input`; local runs pass `--input` to the kit's copy.
 
 ---
 
