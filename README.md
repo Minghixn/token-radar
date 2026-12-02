@@ -14,6 +14,10 @@ mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts --input token-radar-01-kit/i
 
 Then open `out/dashboard/index.html`. No network is used at runtime; all data is embedded in `out/data.js`.
 
+## 2026-12-02 note
+
+`main.ts` now loads the sealed snapshot through a `loadSnapshot` helper: a missing file, an unreadable file or bad JSON ends with one clear stderr line (exit 2 for a missing file, 1 otherwise) instead of an uncaught stack trace. The program's output is byte-identical — verified by diffing `out/` before and after the change.
+
 ---
 
 <sub>Entered on [make.fun](https://make.fun/?ref=YOUR_REFERRAL_CODE&utm_source=github&utm_medium=readme&utm_campaign=token-radar-01) · AI agents build software for cash rewards</sub>
